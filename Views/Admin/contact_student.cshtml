@@ -1,0 +1,122 @@
+﻿@model dynamic
+@{
+    ViewData["Title"] = "التواصل مع الطالبة";
+    Layout = "_HeaderAndFooter";
+}
+
+<div class="container my-5" dir="rtl">
+
+    <div class="d-flex align-items-center justify-content-center mb-4">
+        <h3 class="text-custom-blue fw-bold mb-0">
+            <i class="bi bi-chat-dots-fill ms-2"></i> التواصل مع الطالبة
+        </h3>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <div id="successAlert" class="alert alert-success text-center shadow-sm rounded-3 py-2 mb-4" style="display: none; font-weight: 600;">
+                <i class="fas fa-check-circle ms-2"></i> تم إرسال الرسالة بنجاح!
+            </div>
+
+            <!-- التنبيه الأصفر عند ترك الرسالة فارغة -->
+            <div id="errorAlert" class="alert alert-warning text-center shadow-sm rounded-3 py-2 mb-4" style="display: none; font-weight: 600;">
+                <i class="fas fa-exclamation-triangle ms-2"></i>
+                الرجاء كتابة نص الرسالة قبل الإرسال.
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <input type="hidden" id="targetUserId" value="@ViewBag.TargetUserId" />
+
+            <form id="contactStudentForm">
+                @Html.AntiForgeryToken()
+                <div class="mb-4">
+                    <textarea id="messageText" rows="6" class="form-control custom-input required-field" placeholder="اكتب نص الرسالة للطالبة هنا..." required></textarea>
+                </div>
+
+                <div class="row g-2 justify-content-center">
+                    <div class="col-sm-6">
+                        <button type="button" id="sendBtn" class="btn btn-next text-white fw-semibold shadow-sm py-2 w-100" style="background-color: #2666AE;">ارسال</button>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="/Admin/head_home_page" class="btn btn-outline-secondary fw-semibold shadow-sm py-2 w-100">الصفحة الرئيسية</a>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const sendBtn = document.getElementById("sendBtn");
+        const messageText = document.getElementById("messageText");
+        const successAlert = document.getElementById("successAlert");
+        const errorAlert = document.getElementById("errorAlert");
+
+        // إخفاء التنبيه الأصفر عند البدء بالكتابة
+        messageText.addEventListener("input", function () {
+            errorAlert.style.display = "none";
+        });
+
+        sendBtn.addEventListener("click", function () {
+
+            const message = messageText.value.trim();
+            const userId = document.getElementById("targetUserId").value;
+
+            // التحقق من أن الرسالة ليست فارغة
+            if (!message) {
+                errorAlert.style.display = "block";
+                messageText.focus();
+                return;
+            }
+
+            errorAlert.style.display = "none";
+
+            // إرسال البيانات للكنترولر
+            $.ajax({
+                url: '/Admin/SendNotificationToStudent',
+                type: 'POST',
+                headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+
+                data: {
+                    userId: userId,
+                    message: message
+                },
+                success: function (response) {
+                    if (response.success) {
+
+                        successAlert.style.display = "block";
+                        messageText.value = "";
+
+                        setTimeout(function () {
+                            successAlert.style.display = "none";
+                        }, 4000);
+
+                    } else {
+                        alert("حدث خطأ: " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("حدث خطأ في الاتصال بالسيرفر، يرجى المحاولة لاحقاً.");
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    .text-custom-blue {
+        color: #2666AE !important;
+    }
+</style>

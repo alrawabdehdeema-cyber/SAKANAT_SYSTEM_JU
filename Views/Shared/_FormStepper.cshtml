@@ -1,0 +1,48 @@
+﻿@model JREST.Models.HousingApplication
+
+@{
+    bool isNew = ViewData["StepperIsNew"] as bool? ?? true;
+
+    int currentStep = ViewData["CurrentStep"] is int stepValue
+                      ? stepValue : 1;
+
+    int completedStep = Model?.CompletedStep ?? 0;
+}
+
+<div class="stepper-container mb-5">
+
+    <div class="d-flex align-items-center gap-2">
+
+        @for (int step = 1; step <= 8; step++)
+        {
+            bool canOpen = step <= completedStep + 1;
+
+            string actionName = step == 1
+                ? "housing_form"
+                : $"housing_form_step{step}";
+
+            if (canOpen)
+            {
+                <a href="@Url.Action(actionName, "Form", new { isNew = isNew })"
+                   class="step-circle text-decoration-none @(step == currentStep ? "active" : "")">
+                    @step
+                </a>
+            }
+            else
+            {
+                <span class="step-circle disabled-step"
+                      aria-disabled="true"
+                      title="أكملي الخطوات السابقة أولاً">
+                    @step
+                </span>
+            }
+
+            @if (step < 8)
+            {
+                <div class="step-line"></div>
+            }
+        }
+
+    </div>
+
+</div>

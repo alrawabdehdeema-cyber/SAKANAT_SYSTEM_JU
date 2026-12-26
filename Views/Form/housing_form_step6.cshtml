@@ -1,0 +1,75 @@
+﻿@model JREST.Models.HousingApplication
+@{
+    ViewData["Title"] = "طلب إلحاق الطالب بالسكن - الخطوة 6";
+    Layout = "_HeaderAndFooter";
+
+    bool isNew = ViewBag.IsNew ?? true;
+    ViewData["StepperIsNew"] = isNew;
+    ViewData["CurrentStep"] = 6;
+}
+
+@await Html.PartialAsync("_FormStepper", Model)
+
+    <!-- نموذج إدخال بيانات الخطوة السادسة -->
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <form id="step6Form" asp-action="SaveStep6" asp-controller="Form" method="post">
+                <input type="hidden" name="isNew" value="@isNew.ToString()" />
+
+                <h5 class="fw-bold mb-4 text-end">اختر الأمراض التي تنطبق عليك</h5>
+
+                <div class="d-flex flex-column gap-3 mb-5">
+                    <!-- ارتفاع ضغط الدم -->
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasHypertension" id="disease1" value="true" @(Model?.HasHypertension == true ? "checked" : "") >
+                        <label class="form-check-label" for="disease1">ارتفاع ضغط الدم</label>
+                    </div>
+
+                    <!-- الاضطراب النفسي -->
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasPsychologicalDisorder" id="disease2" value="true" @(Model?.HasPsychologicalDisorder == true ? "checked" : "")>
+                        <label class="form-check-label" for="disease2">الاضطراب النفسي</label>
+                    </div>
+
+                    <!-- الأمراض القلبية -->
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasHeartDisease" id="disease3" value="true" @(Model?.HasHeartDisease == true ? "checked" : "")>
+                        <label class="form-check-label" for="disease3">الأمراض القلبية</label>
+                    </div>
+
+                    <!-- الصرع -->
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasEpilepsy" id="disease4" value="true" @(Model?.HasEpilepsy == true ? "checked" : "")>
+                        <label class="form-check-label" for="disease4">الصرع</label>
+                    </div>
+
+                    <!-- السكري -->
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasDiabetes" id="disease5" value="true" @(Model?.HasDiabetes == true ? "checked" : "")>
+                        <label class="form-check-label" for="disease5">السكري</label>
+                    </div>
+
+                    <!-- الربو -->
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasAsthma" id="disease6" value="true" @(Model?.HasAsthma == true ? "checked" : "")>
+                        <label class="form-check-label" for="disease6">الربو</label>
+                    </div>
+
+                    <!-- السرطان -->
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasCancer" id="disease7" value="true" @(Model?.HasCancer == true ? "checked" : "")>
+                        <label class="form-check-label" for="disease7">السرطان</label>
+                    </div>
+                </div>
+
+                <!-- أزرار السابق والتالي -->
+                <div class="d-flex justify-content-between">
+                    <a href="@Url.Action("housing_form_step5",  new { isNew = isNew })" class="btn btn-secondary px-4 fw-semibold shadow-sm text-decoration-none">السابق</a>
+                    <button type="submit" class="btn btn-next text-white px-4 fw-semibold shadow-sm">التالي</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>

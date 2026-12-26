@@ -1,0 +1,198 @@
+﻿@model JREST.Models.HousingApplication
+
+@{
+    bool canEdit = Model.Status == "بانتظار قرار";
+}
+
+<!-- 4. صلاحيات المغادرة والسفر -->
+<div class="card shadow-sm border-0 rounded-4 mb-4 p-4 bg-white">
+    <h5 class="text-custom-blue fw-bold mb-3 border-bottom pb-2">صلاحيات المغادرة والسفر</h5>
+
+    <ul class="list-unstyled mb-0">
+        <li class="mb-2">
+            <input type="hidden" name="AllowWeekendLeave"
+                   id="AllowWeekendLeave"
+                   value="@Model.AllowWeekendLeave.ToString().ToLower()" />
+
+            <i class="fas @(Model.AllowWeekendLeave ? "fa-check text-success" : "fa-times text-danger") ms-2"
+               onclick="togglePermission(this, 'AllowWeekendLeave')"
+               style="cursor: @(canEdit ? "pointer" : "default");"></i>
+
+            السماح بمغادرة السكن لقضاء عطلة نهاية الأسبوع والأعياد الرسمية
+        </li>
+
+        <li class="mb-2">
+            <input type="hidden" name="AllowDayTrips"
+                   id="AllowDayTrips"
+                   value="@Model.AllowDayTrips.ToString().ToLower()" />
+
+            <i class="fas @(Model.AllowDayTrips ? "fa-check text-success" : "fa-times text-danger") ms-2"
+               onclick="togglePermission(this, 'AllowDayTrips')"
+               style="cursor: @(canEdit ? "pointer" : "default");"></i>
+
+            السماح بالمشاركة بالرحلات الداخلية لمدة يوم
+        </li>
+
+        <li class="mb-2">
+            <input type="hidden" name="AllowMultiDayTrips"
+                   id="AllowMultiDayTrips"
+                   value="@Model.AllowMultiDayTrips.ToString().ToLower()" />
+
+            <i class="fas @(Model.AllowMultiDayTrips ? "fa-check text-success" : "fa-times text-danger") ms-2"
+               onclick="togglePermission(this, 'AllowMultiDayTrips')"
+               style="cursor: @(canEdit ? "pointer" : "default");"></i>
+
+            السماح بالمشاركة بالرحلات الداخلية لأكثر من يوم
+        </li>
+
+        <li>
+            <input type="hidden" name="AllowTravelAbroad"
+                   id="AllowTravelAbroad"
+                   value="@Model.AllowTravelAbroad.ToString().ToLower()" />
+
+            <i class="fas @(Model.AllowTravelAbroad ? "fa-check text-success" : "fa-times text-danger") ms-2"
+               onclick="togglePermission(this, 'AllowTravelAbroad')"
+               style="cursor: @(canEdit ? "pointer" : "default");"></i>
+
+            السماح بالسفر خارج البلاد
+        </li>
+    </ul>
+</div>
+
+<!-- 5. الوثائق والمرفقات -->
+<div class="card shadow-sm border-0 rounded-4 mb-4 p-4 bg-white">
+    <h5 class="text-custom-blue fw-bold mb-3 border-bottom pb-2">الوثائق والمرفقات</h5>
+
+    <div class="row g-3">
+
+        <!-- شهادة خلو الأمراض -->
+        <div class="col-md-6">
+            <label class="text-muted small">شهادة خلو الأمراض:</label>
+
+            <p>
+                <a id="file1Link" href="@Url.Action("GetFile", "Home", new { applicationId = Model.Id, type = "health" })" target="_blank"
+                class="btn btn-sm btn-outline-primary rounded-pill @(string.IsNullOrEmpty(Model.HealthCertificatePath) ? "d-none" : "")">
+                    <i class="fas fa-file-download ms-1"></i> عرض/تحميل الملف
+                </a>
+
+                @if (string.IsNullOrEmpty(Model.HealthCertificatePath))
+                {
+                    <span id="file1Empty" class="badge bg-secondary">لم يتم الإرفاق</span>
+                }
+
+                @if (canEdit)
+                {
+                    <input type="file" name="healthCertificate"
+                           id="file1" class="d-none"
+                           onchange="updateFile(this)" />
+
+                    <label for="file1" id="file1Button"
+                           class="btn btn-sm btn-outline-secondary rounded-pill">
+                        <i class="fas fa-edit ms-1"></i>
+                        <span>@(string.IsNullOrEmpty(Model.HealthCertificatePath) ? "إرفاق ملف" : "تغيير الملف")</span>
+                    </label>
+                }
+            </p>
+        </div>
+
+        <!-- دفتر العائلة -->
+        <div class="col-md-6">
+            <label class="text-muted small">دفتر العائلة:</label>
+
+            <p>
+                <a id="file2Link" href="@Url.Action("GetFile", "Home", new { applicationId = Model.Id, type = "family" })" target="_blank"
+                class="btn btn-sm btn-outline-primary rounded-pill @(string.IsNullOrEmpty(Model.FamilyBookPath) ? "d-none" : "")">
+                    <i class="fas fa-file-download ms-1"></i> عرض/تحميل الملف
+                </a>
+
+                @if (string.IsNullOrEmpty(Model.FamilyBookPath))
+                {
+                    <span id="file2Empty" class="badge bg-secondary">لم يتم الإرفاق</span>
+                }
+
+                @if (canEdit)
+                {
+                    <input type="file" name="familyBook"
+                           id="file2" class="d-none"
+                           onchange="updateFile(this)" />
+
+                    <label for="file2" id="file2Button"
+                           class="btn btn-sm btn-outline-secondary rounded-pill">
+                        <i class="fas fa-edit ms-1"></i>
+                        <span>@(string.IsNullOrEmpty(Model.FamilyBookPath) ? "إرفاق ملف" : "تغيير الملف")</span>
+                    </label>
+                }
+            </p>
+        </div>
+
+        <!-- كتاب التوكيل / الكفالة -->
+        <div class="col-md-6">
+            <label class="text-muted small">كتاب التوكيل / الكفالة:</label>
+
+            <p>
+                <a id="fileOptionalLink" href="@Url.Action("GetFile", "Home", new { applicationId = Model.Id, type = "attorney" })" target="_blank"
+                class="btn btn-sm btn-outline-primary rounded-pill @(string.IsNullOrEmpty(Model.PowerOfAttorneyPath) ? "d-none" : "")">
+                    <i class="fas fa-file-download ms-1"></i> عرض/تحميل الملف
+                </a>
+
+                <span id="fileOptionalEmpty"
+                      class="badge bg-secondary @(!string.IsNullOrEmpty(Model.PowerOfAttorneyPath) ? "d-none" : "")">
+                    غير مطلوب / لم يتم الإرفاق
+                </span>
+
+                @if (canEdit)
+                {
+                    <input type="file" name="powerOfAttorney"
+                           id="fileOptional" class="d-none"
+                           onchange="updateFile(this)" />
+
+                    <input type="hidden" name="deletePowerOfAttorney"
+                           id="deletePowerOfAttorney" value="false" />
+
+                    <label for="fileOptional" id="fileOptionalButton"
+                           class="btn btn-sm btn-outline-secondary rounded-pill">
+                        <i class="fas fa-edit ms-1"></i>
+                        <span>@(string.IsNullOrEmpty(Model.PowerOfAttorneyPath) ? "إرفاق ملف" : "تغيير الملف")</span>
+                    </label>
+
+                    <button type="button" id="fileOptionalDelete"
+                            class="btn btn-sm btn-outline-danger rounded-pill @(string.IsNullOrEmpty(Model.PowerOfAttorneyPath) ? "d-none" : "")"
+                            onclick="deleteOptionalFile()">
+                        <i class="fas fa-trash ms-1"></i> حذف الملف
+                    </button>
+                }
+            </p>
+        </div>
+
+        <!-- هوية ولي الأمر / الوكيل -->
+        <div class="col-md-6">
+            <label class="text-muted small">هوية ولي الأمر/الوكيل:</label>
+
+            <p>
+                <a id="file3Link" href="@Url.Action("GetFile", "Home", new { applicationId = Model.Id, type = "guardian" })" target="_blank"
+                class="btn btn-sm btn-outline-primary rounded-pill @(string.IsNullOrEmpty(Model.GuardianIdPath) ? "d-none" : "")">
+                    <i class="fas fa-file-download ms-1"></i> عرض/تحميل الملف
+                </a>
+
+                @if (string.IsNullOrEmpty(Model.GuardianIdPath))
+                {
+                    <span id="file3Empty" class="badge bg-secondary">لم يتم الإرفاق</span>
+                }
+
+                @if (canEdit)
+                {
+                    <input type="file" name="guardianId"
+                           id="file3" class="d-none"
+                           onchange="updateFile(this)" />
+
+                    <label for="file3" id="file3Button"
+                           class="btn btn-sm btn-outline-secondary rounded-pill">
+                        <i class="fas fa-edit ms-1"></i>
+                        <span>@(string.IsNullOrEmpty(Model.GuardianIdPath) ? "إرفاق ملف" : "تغيير الملف")</span>
+                    </label>
+                }
+            </p>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,69 @@
+﻿@model JREST.Models.HousingApplication
+
+@{
+    bool canEdit = Model.Status == "بانتظار قرار";
+}
+
+<!-- 2. العنوان السكني -->
+
+<div class="card shadow-sm border-0 rounded-4 mb-4 p-4 bg-white">
+    <h5 class="text-custom-blue fw-bold mb-3 border-bottom pb-2">العنوان السكني الدائم للعائلة</h5>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="text-muted small">المحافظة:</label>
+            <input type="text"
+                   name="Governorate"
+                   value="@Model.Governorate"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">طبيعة السكن:</label>
+            <input type="text"
+                   name="HousingType"
+                   value="@Model.HousingType"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">المدينة:</label>
+            <input type="text"
+                   name="City"
+                   value="@Model.City"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted small">رقم المبنى:</label>
+            <input type="text"
+                   name="BuildingNumber"
+                   placeholder="لا يوجد"
+                   value="@Model.BuildingNumber"
+                   class="form-control fw-semibold editable-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">الشارع:</label>
+            <input type="text"
+                   name="Street"
+                   value="@Model.Street"
+                   placeholder="لا يوجد"
+                   class="form-control fw-semibold editable-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">الحي:</label>
+            <input type="text"
+                   name="Neighborhood"
+                   placeholder="لا يوجد"
+                   value="@Model.Neighborhood"
+                   class="form-control fw-semibold editable-field"
+                   readonly="@(!canEdit)" />
+        </div>
+    </div>
+</div>

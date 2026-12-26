@@ -1,0 +1,292 @@
+﻿@model JREST.Models.HousingApplication
+
+@{
+    bool canEdit = Model.Status == "بانتظار قرار";
+}
+ 
+
+<!-- 1. المعلومات الأكاديمية والشخصية -->
+<div class="card shadow-sm border-0 rounded-4 mb-4 p-4 bg-white">
+    <h5 class="text-custom-blue fw-bold mb-3 border-bottom pb-2">المعلومات الأكاديمية والشخصية</h5>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label class="text-muted small">الرقم الجامعي:</label>
+            <input type="text"
+                   id="universityId"
+                   name="UniversityId"
+                   value="@Model.UniversityId"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+        <div class="col-md-8">
+            <label class="text-muted small">الاسم الكامل:</label>
+            <input type="text"
+                   id="fullName"
+                   name="FullName"
+                   value="@Model.FullName"
+                   class="form-control fw-semibold editable-field  required-field"
+                   readonly="@(!canEdit)" />
+
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted small">التخصص الجامعي:</label>
+            <input type="text"
+                   id="major"
+                   name="Major"
+                   value="@Model.Major"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">المعدل التراكمي:</label>
+            <input type="number"
+                   id="gpa"
+                   name="Gpa"
+                   value="@Model.Gpa"
+                   min="0" max="4" step="0.01"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">معدل الثانوية العامة:</label>
+            <input type="number"
+                   id="tawjihiGpa"
+                   name="TawjihiGpa"
+                   value="@Model.TawjihiGpa"
+                   min="65" max="100" step="0.01"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">تاريخ الالتحاق أول مرة:</label>
+            <p class="fw-semibold mb-0">
+                @(Model.EnrollmentDate.HasValue? Model.EnrollmentDate.Value.ToString("yyyy/MM/dd") : "غير محدد")
+            </p>
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted small">رقم موبايل الطالبة:</label>
+            <input type="tel"
+                   id="studentPhone"
+                   name="StudentPhone"
+                   value="@Model.StudentPhone"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+        <div class="col-md-4">
+            <label class="text-muted small">رقم موبايل ولي الأمر:</label>
+            <input type="tel"
+                   id="parentPhone"
+                   name="ParentPhone"
+                   value="@Model.ParentPhone"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">رقم جواز السفر:</label>
+            <input type="text"
+                   name="PassportNumber"
+                   value="@Model.PassportNumber"
+                   placeholder="لا يوجد"
+                   class="form-control fw-semibold editable-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">الحالة الاجتماعية:</label>
+            <input type="text"
+                   name="MaritalStatus"
+                   value="@Model.MaritalStatus"
+                   list="maritalStatusOptions"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+
+            <datalist id="maritalStatusOptions">
+                <option value="أعزب / عزباء"></option>
+                <option value="متزوج / متزوجة"></option>
+            </datalist>
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">الديانة:</label>
+            <input type="text"
+                   name="Religion"
+                   value="@Model.Religion"
+                   list="religionOptions"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+
+            <datalist id="religionOptions">
+                <option value="مسلم"></option>
+                <option value="مسيحي"></option>
+            </datalist>
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">الجنسية:</label>
+            <input type="text"
+                   name="Nationality"
+                   value="@Model.Nationality"
+                   list="nationalityOptions"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+
+            <datalist id="nationalityOptions">
+                <option value="أردني / أردنية"></option>
+            </datalist>
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">تاريخ الميلاد:</label>
+            <input type="date"
+                   name="BirthDate"
+                   value="@(Model.BirthDate.HasValue? Model.BirthDate.Value.ToString("yyyy-MM-dd") : "")"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">العام الدراسي:</label>
+            <p class="fw-semibold mb-0">@Model.AcademicYear</p>
+        </div>
+
+        <div class="col-md-4">
+            <label class="text-muted small">الفصل الدراسي:</label>
+            <p class="fw-semibold mb-0">@Model.Semester</p>
+        </div>
+
+
+
+        <div class="col-md-4">
+            <label class="text-muted small">المستوى الدراسي:</label>
+            <input type="text"
+                   name="AcademicLevel"
+                   value="@Model.AcademicLevel"
+                   list="academicLevelOptions"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+
+            <datalist id="academicLevelOptions">
+                <option value="سنة أولى"></option>
+                <option value="سنة ثانية"></option>
+                <option value="سنة ثالثة"></option>
+                <option value="سنة رابعة"></option>
+                <option value="سنة خامسة"></option>
+                <option value="سنة سادسة فما فوق"></option>
+            </datalist>
+        </div>
+
+
+
+        <div class="col-md-4">
+            <label class="text-muted small">نوع الدراسة:</label>
+            <input type="text"
+                   name="StudyType"
+                   value="@Model.StudyType"
+                   list="studyTypeOptions"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+
+            <datalist id="studyTypeOptions">
+                <option value="تنافس"></option>
+                <option value="موازي"></option>
+                <option value="دولي"></option>
+            </datalist>
+        </div>
+
+
+        <div class="col-md-4">
+            <label class="text-muted small">اسم السكن:</label>
+            <input type="text"
+                   name="HousingName"
+                   value="@Model.HousingName"
+                   list="housingNameOptions"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+
+            <datalist id="housingNameOptions">
+                <option value="سكن الأندلس"></option>
+                <option value="سكن الزهراء"></option>
+            </datalist>
+        </div>
+
+
+
+        <div class="col-md-4">
+            <label class="text-muted small">الكلية:</label>
+            <input type="text"
+                   name="College"
+                   value="@Model.College"
+                   list="collegeOptions"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+
+            <datalist id="collegeOptions">
+                <option value="كلية الملك عبد الله الثاني لتكنولوجيا المعلومات"></option>
+                <option value="كلية الهندسة والتكنولوجيا"></option>
+                <option value="كلية الطب"></option>
+                <option value="كلية طب الأسنان"></option>
+                <option value="كلية الصيدلة"></option>
+                <option value="كلية العلوم"></option>
+                <option value="كلية التمريض"></option>
+                <option value="كلية العلوم الطبية التطبيقية"></option>
+                <option value="كلية الحقوق"></option>
+                <option value="كلية الأعمال"></option>
+                <option value="كلية الآداب"></option>
+                <option value="كلية اللغات الأجنبية"></option>
+                <option value="كلية العلوم التربوية"></option>
+                <option value="كلية الشريعة والدراسات الإسلامية"></option>
+                <option value="كلية الفنون والتصميم"></option>
+                <option value="كلية الزراعة"></option>
+                <option value="كلية ألعاب الرياضية والتربية البدنية"></option>
+                <option value="كلية الدراسات العليا"></option>
+            </datalist>
+        </div>
+
+
+
+        <div class="col-md-4">
+            <label class="text-muted small">العقوبات:</label>
+            <input type="text"
+                   name="Penalties"
+                   value="@Model.Penalties"
+                   list="penaltiesOptions"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+
+            <datalist id="penaltiesOptions">
+                <option value="لا يوجد"></option>
+                <option value="إنذار أول"></option>
+                <option value="إنذار نهائي"></option>
+            </datalist>
+        </div>
+
+
+
+        <div class="col-md-4">
+            <label class="text-muted small">تعهد الطالبة:</label>
+            <input type="text"
+                   name="PledgeStudentName"
+                   value="@Model.PledgeStudentName"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+
+
+        <div class="col-md-4">
+            <label class="text-muted small">تعهد ولي الأمر:</label>
+            <input type="text"
+                   name="PledgeParentName"
+                   value="@Model.PledgeParentName"
+                   class="form-control fw-semibold editable-field required-field"
+                   readonly="@(!canEdit)" />
+        </div>
+
+    </div>
+</div>
+

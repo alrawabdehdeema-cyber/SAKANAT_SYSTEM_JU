@@ -1,0 +1,260 @@
+﻿@model JREST.Models.HousingApplication
+
+@{
+    bool canEdit = Model.Status == "بانتظار قرار";
+}
+
+
+<style>
+    .text-custom-blue {
+        color: #2666AE !important;
+    }
+
+    .editable-field {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: right;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("editRequestForm");
+        const requiredFields = document.querySelectorAll(".required-field");
+        const universityIdInput = document.getElementById("universityId");
+        const gpaInput = document.getElementById("gpa");
+        const tawjihiGpaInput = document.getElementById("tawjihiGpa");
+        const studentPhone = document.getElementById("studentPhone");
+        const parentPhone = document.getElementById("parentPhone");
+        const alertBox = document.getElementById("validationAlert");
+        const alertMessage = document.getElementById("alertMessage");
+
+        // إظهار رسالة الخطأ
+        function showAlert(msg) {
+            alertMessage.textContent = msg;
+            alertBox.classList.remove("d-none");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // إخفاء رسالة الخطأ
+        window.hideValidationAlert = function () {
+            alertBox.classList.add("d-none");
+        }
+
+        // التحقق من صيغة رقم الهاتف
+        function isValidPhone(phone) {
+            const phoneRegex = /^07\d{8}$/;
+            return phoneRegex.test(phone);
+        }
+
+        form.addEventListener("submit", function (e) {
+
+            // 1. التحقق من الحقول الإجبارية
+            let allFilled = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    allFilled = false;
+                }
+            });
+
+            if (!allFilled) {
+                showAlert("الرجاء تعبئة جميع الحقول الإجبارية قبل حفظ التعديلات.");
+                e.preventDefault();
+                return;
+            }
+
+            // 2. التحقق من الرقم الجامعي
+            const universityIdVal = universityIdInput.value.trim();
+            const numbersOnlyRegex = /^[0-9]+$/;
+
+            if (!numbersOnlyRegex.test(universityIdVal)) {
+                showAlert("خطأ: الرقم الجامعي يجب أن يحتوي على أرقام فقط بدون أحرف أو رموز.");
+                universityIdInput.focus();
+                e.preventDefault();
+                return;
+            }
+
+            // 3. التحقق من المعدل التراكمي
+            const gpaVal = parseFloat(gpaInput.value);
+
+            if (isNaN(gpaVal) || gpaVal < 0 || gpaVal > 4.00) {
+                showAlert("خطأ: المعدل التراكمي الجامعي يجب أن يكون قيمة بين 0.00 و 4.00.");
+                gpaInput.focus();
+                e.preventDefault();
+                return;
+            }
+
+            // 4. التحقق من معدل الثانوية العامة
+            const tawjihiGpaVal = parseFloat(tawjihiGpaInput.value);
+
+            if (isNaN(tawjihiGpaVal) || tawjihiGpaVal < 65 || tawjihiGpaVal > 100.00) {
+                showAlert("خطأ: معدل الثانوية العامة يجب ألا يتجاوز 100.00.");
+                tawjihiGpaInput.focus();
+                e.preventDefault();
+                return;
+            }
+
+            // 5. التحقق من رقم هاتف الطالبة
+            if (!isValidPhone(studentPhone.value.trim())) {
+                showAlert("الرجاء إدخال رقم موبايل صحيح للطالبة (يجب أن يبدأ بـ 07 ويتكون من 10 أرقام).");
+                studentPhone.focus();
+                e.preventDefault();
+                return;
+            }
+
+            // 6. التحقق من رقم هاتف ولي الأمر
+            if (!isValidPhone(parentPhone.value.trim())) {
+                showAlert("الرجاء إدخال رقم موبايل صحيح لولي الأمر (يجب أن يبدأ بـ 07 ويتكون من 10 أرقام).");
+                parentPhone.focus();
+                e.preventDefault();
+                return;
+            }
+                // 7. التحقق من التأمين الصحي
+            if (!document.querySelector('input[name="HealthInsurance"]:checked')) {
+              showAlert("الرجاء تحديد خيار التأمين الصحي.");
+             e.preventDefault();
+             return;
+        }
+
+          // 8. التحقق من الرعاية الصحية المطلوبة
+          if (!document.querySelector('input[name="MedicalCareNeeded"]:checked')) {
+            showAlert("الرجاء تحديد خيار الرعاية الصحية المطلوبة.");
+            e.preventDefault();
+            return;
+    }
+
+            // تأكيد حفظ التعديلات
+           e.preventDefault();
+
+             Swal.fire({
+                title: 'هل أنت متأكد؟',
+                text: 'هل أنت متأكد من حفظ التعديلات على طلب السكن؟',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#198754',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'نعم',
+                cancelButtonText: 'إلغاء',
+                reverseButtons: true,
+             customClass: {
+            popup: 'rounded-4 shadow'
+             }
+             }).then((result) => {
+               if (result.isConfirmed) {
+              form.submit();
+               }
+           });
+        });
+      });
+    // تعديل صلاحيات المغادرة والسفر
+    function togglePermission(icon, fieldId) {
+
+        const canEdit = @canEdit.ToString().ToLower();
+
+        if (!canEdit) {
+            return;
+        }
+
+        const field = document.getElementById(fieldId);
+
+        if (field.value === "true") {
+            field.value = "false";
+
+            icon.classList.remove("fa-check", "text-success");
+            icon.classList.add("fa-times", "text-danger");
+        }
+        else {
+            field.value = "true";
+
+            icon.classList.remove("fa-times", "text-danger");
+            icon.classList.add("fa-check", "text-success");
+        }
+    }
+
+    // تحديث رابط عرض الملف عند اختيار ملف جديد
+    function updateFile(input) {
+
+        const fileLink = document.getElementById(input.id + "Link");
+        const emptyMessage = document.getElementById(input.id + "Empty");
+        const fileButton = document.getElementById(input.id + "Button");
+
+        if (input.files.length > 0) {
+
+            if (fileLink.href.startsWith("blob:")) {
+                URL.revokeObjectURL(fileLink.href);
+            }
+
+            fileLink.href = URL.createObjectURL(input.files[0]);
+            fileLink.classList.remove("d-none");
+
+            if (emptyMessage) {
+                emptyMessage.classList.add("d-none");
+            }
+
+            fileButton.querySelector("span").textContent = "تغيير الملف";
+
+            // إلغاء طلب الحذف عند اختيار كتاب توكيل جديد
+            if (input.id === "fileOptional") {
+
+                document.getElementById("deletePowerOfAttorney").value = "false";
+
+                document.getElementById("fileOptionalDelete").classList.remove("d-none");
+            }
+        }
+    }
+        // حذف المرفق الاختياري
+    function deleteOptionalFile() {
+
+        const fileInput = document.getElementById("fileOptional");
+        const fileLink = document.getElementById("fileOptionalLink");
+        const emptyMessage = document.getElementById("fileOptionalEmpty");
+        const fileButton = document.getElementById("fileOptionalButton");
+        const deleteButton = document.getElementById("fileOptionalDelete");
+        const deleteField = document.getElementById("deletePowerOfAttorney");
+
+        if (fileLink.href.startsWith("blob:")) {
+            URL.revokeObjectURL(fileLink.href);
+        }
+
+        fileInput.value = "";
+
+        fileLink.removeAttribute("href");
+        fileLink.classList.add("d-none");
+
+        emptyMessage.classList.remove("d-none");
+
+        fileButton.querySelector("span").textContent = "إرفاق ملف";
+
+        deleteButton.classList.add("d-none");
+
+        deleteField.value = "true";
+    }
+
+
+    // فتح وإغلاق قائمة الأمراض المزمنة
+    function toggleDiseases() {
+        document.getElementById("diseasesMenu").classList.toggle("show");
+    }
+        // تحديث أسماء الأمراض المختارة
+    function updateSelectedDiseases() {
+        let selected = "";
+
+        document.querySelectorAll(".disease-checkbox").forEach(field => {
+            if (field.checked) {
+                if (selected !== "") {
+                    selected += "، ";
+                }
+
+                selected += document.querySelector('label[for="' + field.id + '"]').textContent.trim();
+            }
+        });
+
+        if (selected === "") {
+            selected = "لا توجد أمراض مزمنة محددة";
+        }
+
+        document.getElementById("selectedDiseases").textContent = selected;
+    }
+
+</script>

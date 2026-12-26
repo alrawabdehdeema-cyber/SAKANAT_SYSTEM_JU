@@ -1,0 +1,88 @@
+﻿@model JREST.Models.HousingApplication
+
+@{
+    ViewData["Title"] = "طلب إلحاق الطالب بالسكن - الخطوة 4";
+    Layout = "_HeaderAndFooter";
+
+    bool isNew = ViewBag.IsNew ?? true;
+    ViewData["StepperIsNew"] = isNew;
+    ViewData["CurrentStep"] = 4;
+}
+
+@await Html.PartialAsync("_FormStepper", Model)
+
+    <!-- نموذج إدخال بيانات الخطوة الرابعة -->
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-9">
+            <form id="step4Form" asp-action="SaveStep4" asp-controller="Form" method="post">
+                <input type="hidden" name="isNew" value="@isNew.ToString()" />
+
+                <!-- العنوان السكني الدائم لعائلة الطالبة -->
+                <div class="text-end mb-4">
+                    <h5 class="fw-bold text-dark">العنوان السكني الدائم لعائلة الطالبة</h5>
+                </div>
+
+                <!-- الصف الأول: المحافظة وطبيعة السكن (ممنوع الكتابة اليدوية - اختيار من القائمة فقط) -->
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-end d-block mb-1">المحافظة <span class="text-danger">*</span></label>
+                        <input type="text" name="governorate" class="form-control custom-input required-field" list="governorateOptions" placeholder="اختر  المحافظة" onkeydown="return false;" value="@Model?.Governorate" required />
+                        <datalist id="governorateOptions">
+                            <option value="عمان"></option>
+                            <option value="إربد"></option>
+                            <option value="الزرقاء"></option>
+                            <option value="السلط"></option>
+                            <option value="الكرك"></option>
+                            <option value="مادبا"></option>
+                            <option value="عجلون"></option>
+                            <option value="جرش"></option>
+                            <option value="المفرق"></option>
+                            <option value="معان"></option>
+                            <option value="العقبة"></option>
+                            <option value="الطفيلة"></option>
+                        </datalist>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-end d-block mb-1">طبيعة السكن <span class="text-danger">*</span></label>
+                        <input type="text" name="housingType" class="form-control custom-input required-field" list="housingTypeOptions" placeholder="اختر طبيعة السكن" onkeydown="return false;" value="@Model?.HousingType" required />
+                        <datalist id="housingTypeOptions">
+                            <option value="ملك"></option>
+                            <option value="مستأجر"></option>
+                        </datalist>
+                    </div>
+                </div>
+
+                <!-- الصف الثاني: المدينة ورقم المبنى -->
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-end d-block mb-1">المدينة <span class="text-danger">*</span></label>
+                        <input type="text" name="city" class="form-control custom-input required-field" placeholder="أدخل اسم المدينة" value="@Model?.City" required />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-end d-block mb-1">رقم المبنى</label>
+                        <input type="text" name="buildingNumber" class="form-control custom-input" placeholder="رقم المبنى" value="@Model?.BuildingNumber"  />
+                    </div>
+                </div>
+
+                <!-- الصف الثالث: الشارع والحي -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-end d-block mb-1">الشارع</label>
+                        <input type="text" name="street" class="form-control custom-input" placeholder="اسم الشارع" value="@Model?.Street"  />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold text-end d-block mb-1">الحي</label>
+                        <input type="text" name="neighborhood" class="form-control custom-input" placeholder="اسم الحي" value="@Model?.Neighborhood" />
+                    </div>
+                </div>
+
+                <!-- أزرار السابق والتالي -->
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="@Url.Action("housing_form_step3",  new { isNew = isNew })" class="btn btn-secondary px-4 fw-semibold shadow-sm text-decoration-none">السابق</a>
+                    <button type="submit" class="btn btn-next text-white px-4 fw-semibold shadow-sm">التالي</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,198 @@
+﻿@model JREST.Models.HousingApplication
+@{
+    ViewData["Title"] = "طلب إلحاق الطالب بالسكن - الخطوة 5";
+    Layout = "_HeaderAndFooter";
+
+    bool isNew = ViewBag.IsNew ?? true;
+    ViewData["StepperIsNew"] = isNew;
+    ViewData["CurrentStep"] = 5;
+}
+
+@await Html.PartialAsync("_FormStepper", Model)
+<div class="container my-5" dir="rtl">
+
+    <!-- شريط التنبيه  (مخفي افتراضياً) -->
+    <div id="validationAlert" class="alert alert-danger alert-dismissible fade show d-none rounded-3 shadow-sm mb-4" role="alert">
+        <i class="fas fa-exclamation-circle ms-2"></i>
+        <span id="alertMessage">الرجاء تعبئة جميع الحقول الإجبارية قبل الانتقال للخطوة التالية.</span>
+        <button type="button" class="btn-close ms-auto me-0" onclick="hideValidationAlert()"></button>
+    </div>
+
+    <!-- نموذج إدخال بيانات الخطوة الخامسة -->
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-9">
+            <form id="step5Form" asp-action="SaveStep5" asp-controller="Form" method="post">
+
+                <input type="hidden" name="isNew" value="@isNew.ToString()" />
+
+                <!-- عنوان المعلومات الصحية في الأعلى -->
+                <div class="mb-3">
+                    <h5 class="fw-bold text-custom-blue fs-6 d-inline">
+                        المعلومات الصحية
+                        <span class="text-muted fw-normal fs-6">
+                            "تفاصيل المعلومات الصحية وبيانات التواصل والتأمين الصحي في حالة الطوارئ"
+                        </span>
+                    </h5>
+                </div>
+
+                <!-- اسم للتواصل معه في حالة الطوارئ -->
+                <div class="mb-3 row align-items-center">
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-2">
+                            <label asp-for="EmergencyContactName" class="form-label fw-semibold mb-0 flex-shrink-0">
+                                اسم للتواصل معه في حالة الطوارئ <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="EmergencyContactName"
+                                   type="text"
+                                   class="form-control custom-input required-field"
+                                   placeholder="أدخل اسم الشخص للطوارئ"
+                                   required />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- حقلان متجاوران: رقم هاتفه ونوع العلاقة -->
+                <div class="mb-3 row align-items-center">
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <div class="d-flex align-items-center gap-2">
+                            <label asp-for="EmergencyContactPhone" class="form-label fw-semibold mb-0 flex-shrink-0">
+                                رقم هاتفه <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="EmergencyContactPhone"
+                                   type="tel"
+                                   id="emergencyPhone"
+                                   maxlength="10"
+                                   class="form-control custom-input required-field"
+                                   placeholder="07XXXXXXXX"
+                                   required />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-2">
+                            <label asp-for="EmergencyContactRelation" class="form-label fw-semibold mb-0 flex-shrink-0">
+                                نوع العلاقة <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="EmergencyContactRelation"
+                                   type="text"
+                                   list="relationOptions"
+                                   autocomplete="off"
+                                   class="form-control custom-input required-field"
+                                   placeholder="اختر أو اكتب نوع العلاقة"
+                                   required />
+
+                            <datalist id="relationOptions">
+                                <option value="الأب"></option>
+                                <option value="الأم"></option>
+                                <option value="الأخ / الأخت"></option>
+                                <option value="ولي الأمر"></option>
+                                <option value="أخرى"></option>
+                            </datalist>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- السؤال الأول: هل لديك تأمين صحي؟ -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-end d-block mb-2">هل لديك تأمين صحي؟</label>
+                    <div class="d-flex gap-5 justify-content-start">
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input class="form-check-input m-0" type="radio" name="HealthInsurance" id="insYes" value="نعم" required @(Model?.HealthInsurance == "نعم" ? "checked" : "")>
+                            <label class="form-check-label" for="insYes">نعم</label>
+                        </div>
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input class="form-check-input m-0" type="radio" name="HealthInsurance" id="insNo" value="لا أدفع نقداً" @(Model?.HealthInsurance == "لا أدفع نقداً" ? "checked" : "")>
+                            <label class="form-check-label" for="insNo">لا أدفع نقداً</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- السؤال الثاني: هل تحتاج الى اي نوع من الرعاية الصحية وهل لديك امراض؟ -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-end d-block mb-2">هل تحتاج الى اي نوع من الرعاية الصحية وهل لديك امراض؟</label>
+                    <div class="d-flex gap-5 justify-content-start">
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input class="form-check-input m-0" type="radio" name="MedicalCareNeeded" id="careYes" value="نعم" required @(Model?.MedicalCareNeeded == "نعم" ? "checked" : "")>
+                            <label class="form-check-label" for="careYes">نعم</label>
+                        </div>
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input class="form-check-input m-0" type="radio" name="MedicalCareNeeded" id="careNo" value="لا أحتاج الى رعاية صحية" @(Model?.MedicalCareNeeded == "لا أحتاج الى رعاية صحية" ? "checked" : "")>
+                            <label class="form-check-label" for="careNo">لا أحتاج الى رعاية صحية</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الحقول الاختيارية -->
+                <!-- 1. اعاني من حساسيه وتفصيلها -->
+                <div class="mb-3">
+                    <div class="form-check mb-2 text-end d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasAllergy" id="allergyCheck" value="true" @(Model?.HasAllergy == true ? "checked" : "")>
+                        <label class="form-check-label fw-semibold" for="allergyCheck">اعاني من حساسيه وتفصيلها</label>
+                    </div>
+                    <textarea name="AllergyDetails" class="form-control custom-input" rows="2" placeholder="اكتب التفاصيل هنا...">@(Model?.AllergyDetails ?? "")</textarea>
+                </div>
+
+                <!-- 2. اعاني من اعاقة جسدية وتفصيلها -->
+                <div class="mb-3">
+                    <div class="form-check mb-2 text-end d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="HasDisability" id="disabilityCheck" value="true" @(Model?.HasDisability == true ? "checked" : "")>
+                        <label class="form-check-label fw-semibold" for="disabilityCheck">اعاني من اعاقة جسدية وتفصيلها</label>
+                    </div>
+                    <textarea name="DisabilityDetails" class="form-control custom-input" rows="2" placeholder="اكتب التفاصيل هنا...">@(Model?.DisabilityDetails ?? "")</textarea>
+                </div>
+
+                <!-- 3. أحتاج الى دواء محدد وتفصيله -->
+                <div class="mb-4">
+                    <div class="form-check mb-2 text-end d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0" type="checkbox" name="NeedsMedicine" id="medicineCheck" value="true" @(Model?.NeedsMedicine == true ? "checked" : "")>
+                        <label class="form-check-label fw-semibold" for="medicineCheck">أحتاج الى دواء محدد وتفصيله</label>
+                    </div>
+                    <textarea name="MedicineDetails" class="form-control custom-input" rows="2" placeholder="اكتب التفاصيل هنا...">@(Model?.MedicineDetails ?? "")</textarea>
+                </div>
+
+                <!-- أزرار السابق والتالي -->
+                <div class="d-flex justify-content-between mt-4 mb-5">
+                    <a href="@Url.Action("housing_form_step4",  new { isNew = isNew })" class="btn btn-secondary px-4 fw-semibold shadow-sm text-decoration-none">السابق</a>
+                    <button type="submit" class="btn btn-next text-white px-4 fw-semibold shadow-sm">التالي</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const step5Form = document.getElementById("step5Form");
+        const emergencyPhone = document.getElementById("emergencyPhone");
+        const alertBox = document.getElementById("validationAlert");
+        const alertMessage = document.getElementById("alertMessage");
+
+        function showAlert(msg) {
+            alertMessage.textContent = msg;
+            alertBox.classList.remove("d-none");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.hideValidationAlert = function () {
+            alertBox.classList.add("d-none");
+        };
+
+        function isValidPhone(phone) {
+            const phoneRegex = /^07\d{8}$/;
+            return phoneRegex.test(phone);
+        }
+
+        if (step5Form && emergencyPhone) {
+            step5Form.addEventListener("submit", function (e) {
+                if (!isValidPhone(emergencyPhone.value.trim())) {
+                    showAlert("الرجاء إدخال رقم هاتف صحيح للطوارئ (يجب أن يبدأ بـ 07 ويتكون من 10 أرقام).");
+                    emergencyPhone.focus();
+                    e.preventDefault();
+                }
+            });
+        }
+    });
+</script>

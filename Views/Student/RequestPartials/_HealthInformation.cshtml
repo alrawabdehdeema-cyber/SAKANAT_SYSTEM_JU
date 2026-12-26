@@ -1,0 +1,371 @@
+﻿@model JREST.Models.HousingApplication
+
+@{
+    bool canEdit = Model.Status == "بانتظار قرار";
+}
+<!-- 3. المعلومات الصحية -->
+<div class="card shadow-sm border-0 rounded-4 mb-4 p-4 bg-white">
+    <h5 class="text-custom-blue fw-bold mb-3 border-bottom pb-2">
+        المعلومات الصحية والتأمين الصحي
+    </h5>
+
+    @{
+        var diseases = new List<string>();
+
+        if (Model.HasHypertension) diseases.Add("ارتفاع ضغط الدم");
+        if (Model.HasPsychologicalDisorder) diseases.Add("الاضطراب النفسي");
+        if (Model.HasHeartDisease) diseases.Add("الأمراض القلبية");
+        if (Model.HasEpilepsy) diseases.Add("الصرع");
+        if (Model.HasDiabetes) diseases.Add("السكري");
+        if (Model.HasAsthma) diseases.Add("الربو");
+        if (Model.HasCancer) diseases.Add("السرطان");
+    }
+
+    @if (canEdit)
+    {
+        <div class="row g-3">
+
+            <!-- بيانات التواصل في حالة الطوارئ -->
+            <div class="col-md-4">
+                <label class="text-muted small">اسم للتواصل معه في حالة الطوارئ:</label>
+                <input type="text"
+                       name="EmergencyContactName"
+                       value="@(Model.EmergencyContactName ?? "")"
+                       class="form-control fw-semibold editable-field mt-1"
+                       placeholder="أدخل اسم الشخص للطوارئ" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="text-muted small">رقم هاتفه:</label>
+                <input type="tel"
+                       name="EmergencyContactPhone"
+                       value="@(Model.EmergencyContactPhone ?? "")"
+                       class="form-control fw-semibold editable-field mt-1"
+                       placeholder="07XXXXXXXX" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="text-muted small">نوع العلاقة:</label>
+                <select name="EmergencyContactRelation"
+                        class="form-select fw-semibold editable-field mt-1">
+                    <option value="">اختر نوع العلاقة</option>
+                    <option value="الأب" selected="@(Model.EmergencyContactRelation == "الأب")">الأب</option>
+                    <option value="الأم" selected="@(Model.EmergencyContactRelation == "الأم")">الأم</option>
+                    <option value="الأخ / الأخت" selected="@(Model.EmergencyContactRelation == "الأخ / الأخت")">الأخ / الأخت</option>
+                    <option value="ولي الأمر" selected="@(Model.EmergencyContactRelation == "ولي الأمر")">ولي الأمر</option>
+                    <option value="أخرى" selected="@(Model.EmergencyContactRelation == "أخرى")">أخرى</option>
+                </select>
+            </div>
+
+            <!-- التأمين الصحي -->
+            <div class="col-md-6">
+                <label class="text-muted small">التأمين الصحي:</label>
+
+                <div class="d-flex gap-4 mt-2">
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0"
+                               type="radio"
+                               name="HealthInsurance"
+                               id="insYes"
+                               value="نعم"
+                               checked="@(Model.HealthInsurance == "نعم")" />
+
+                        <label class="form-check-label" for="insYes">نعم</label>
+                    </div>
+
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0"
+                               type="radio"
+                               name="HealthInsurance"
+                               id="insNo"
+                               value="لا أدفع نقداً"
+                               checked="@(Model.HealthInsurance == "لا أدفع نقداً")" />
+
+                        <label class="form-check-label" for="insNo">لا أدفع نقداً</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الرعاية الصحية المطلوبة -->
+            <div class="col-md-6">
+                <label class="text-muted small">الرعاية الصحية المطلوبة:</label>
+
+                <div class="d-flex gap-4 mt-2">
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0"
+                               type="radio"
+                               name="MedicalCareNeeded"
+                               id="careYes"
+                               value="نعم"
+                               checked="@(Model.MedicalCareNeeded == "نعم")" />
+
+                        <label class="form-check-label" for="careYes">نعم</label>
+                    </div>
+
+                    <div class="form-check d-flex align-items-center gap-2 ps-0">
+                        <input class="form-check-input m-0"
+                               type="radio"
+                               name="MedicalCareNeeded"
+                               id="careNo"
+                               value="لا أحتاج الى رعاية صحية"
+                               checked="@(Model.MedicalCareNeeded == "لا أحتاج الى رعاية صحية")" />
+
+                        <label class="form-check-label" for="careNo">
+                            لا أحتاج الى رعاية صحية
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الحالات الصحية التفصيلية -->
+            <div class="col-md-12">
+                <label class="text-muted small mb-2">الحالات الصحية التفصيلية:</label>
+
+                <!-- الحساسية -->
+                <div class="row align-items-center mb-2">
+                    <div class="col-md-4">
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input class="form-check-input m-0"
+                                   type="checkbox"
+                                   name="HasAllergy"
+                                   id="allergyCheck"
+                                   value="true"
+                                   checked="@Model.HasAllergy" />
+
+                            <label class="form-check-label" for="allergyCheck">
+                                أعاني من حساسية
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <textarea name="AllergyDetails"
+                                  class="form-control fw-semibold editable-field"
+                                  rows="1"
+                                  placeholder="اكتب التفاصيل هنا...">@(Model.AllergyDetails ?? "")</textarea>
+                    </div>
+                </div>
+
+                <!-- الإعاقة الجسدية -->
+                <div class="row align-items-center mb-2">
+                    <div class="col-md-4">
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input class="form-check-input m-0"
+                                   type="checkbox"
+                                   name="HasDisability"
+                                   id="disabilityCheck"
+                                   value="true"
+                                   checked="@Model.HasDisability" />
+
+                            <label class="form-check-label" for="disabilityCheck">
+                                أعاني من إعاقة جسدية
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <textarea name="DisabilityDetails"
+                                  class="form-control  fw-semibold editable-field"
+                                  rows="1"
+                                  placeholder="اكتب التفاصيل هنا...">@(Model.DisabilityDetails ?? "")</textarea>
+                    </div>
+                </div>
+
+                <!-- الدواء المحدد -->
+                <div class="row align-items-center mb-2">
+                    <div class="col-md-4">
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input class="form-check-input m-0"
+                                   type="checkbox"
+                                   name="NeedsMedicine"
+                                   id="medicineCheck"
+                                   value="true"
+                                   checked="@Model.NeedsMedicine" />
+
+                            <label class="form-check-label" for="medicineCheck">
+                                أحتاج الى دواء محدد
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <textarea name="MedicineDetails"
+                                  class="form-control  fw-semibold editable-field"
+                                  rows="1"
+                                  placeholder="اكتب التفاصيل هنا...">@(Model.MedicineDetails ?? "")</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الأمراض المزمنة المحددة -->
+            <div class="col-md-4">
+                <label class="text-muted small mb-2">الأمراض المزمنة المحددة:</label>
+
+                <div class="dropdown">
+                    <button type="button"
+                            class="form-control editable-field d-flex justify-content-between align-items-center"
+                            onclick="toggleDiseases()">
+
+                        <span id="selectedDiseases">
+                            @(diseases.Any() ? string.Join("، ", diseases) : "لا توجد أمراض مزمنة محددة")
+                        </span>
+
+                        <i class="fas fa-chevron-down text-muted"></i>
+                    </button>
+
+                    <div id="diseasesMenu" class="dropdown-menu w-100 p-3 text-end">
+
+                        <!-- ارتفاع ضغط الدم -->
+                        <div class="form-check d-flex align-items-center gap-2 ps-0 mb-2">
+                            <input class="form-check-input m-0 disease-checkbox"
+                                   type="checkbox"
+                                   name="HasHypertension"
+                                   id="disease1"
+                                   value="true"
+                                   checked="@Model.HasHypertension"
+                                   onchange="updateSelectedDiseases()" />
+
+                            <label class="form-check-label" for="disease1">
+                                ارتفاع ضغط الدم
+                            </label>
+                        </div>
+
+                        <!-- الاضطراب النفسي -->
+                        <div class="form-check d-flex align-items-center gap-2 ps-0 mb-2">
+                            <input class="form-check-input m-0 disease-checkbox"
+                                   type="checkbox"
+                                   name="HasPsychologicalDisorder"
+                                   id="disease2"
+                                   value="true"
+                                   checked="@Model.HasPsychologicalDisorder"
+                                   onchange="updateSelectedDiseases()" />
+
+                            <label class="form-check-label" for="disease2">
+                                الاضطراب النفسي
+                            </label>
+                        </div>
+
+                        <!-- الأمراض القلبية -->
+                        <div class="form-check d-flex align-items-center gap-2 ps-0 mb-2">
+                            <input class="form-check-input m-0 disease-checkbox"
+                                   type="checkbox"
+                                   name="HasHeartDisease"
+                                   id="disease3"
+                                   value="true"
+                                   checked="@Model.HasHeartDisease"
+                                   onchange="updateSelectedDiseases()" />
+
+                            <label class="form-check-label" for="disease3">
+                                الأمراض القلبية
+                            </label>
+                        </div>
+
+                        <!-- الصرع -->
+                        <div class="form-check d-flex align-items-center gap-2 ps-0 mb-2">
+                            <input class="form-check-input m-0 disease-checkbox"
+                                   type="checkbox"
+                                   name="HasEpilepsy"
+                                   id="disease4"
+                                   value="true"
+                                   checked="@Model.HasEpilepsy"
+                                   onchange="updateSelectedDiseases()" />
+
+                            <label class="form-check-label" for="disease4">الصرع</label>
+                        </div>
+
+                        <!-- السكري -->
+                        <div class="form-check d-flex align-items-center gap-2 ps-0 mb-2">
+                            <input class="form-check-input m-0 disease-checkbox"
+                                   type="checkbox"
+                                   name="HasDiabetes"
+                                   id="disease5"
+                                   value="true"
+                                   checked="@Model.HasDiabetes"
+                                   onchange="updateSelectedDiseases()" />
+
+                            <label class="form-check-label" for="disease5">السكري</label>
+                        </div>
+
+                        <!-- الربو -->
+                        <div class="form-check d-flex align-items-center gap-2 ps-0 mb-2">
+                            <input class="form-check-input m-0 disease-checkbox"
+                                   type="checkbox"
+                                   name="HasAsthma"
+                                   id="disease6"
+                                   value="true"
+                                   checked="@Model.HasAsthma"
+                                   onchange="updateSelectedDiseases()" />
+
+                            <label class="form-check-label" for="disease6">الربو</label>
+                        </div>
+
+                        <!-- السرطان -->
+                        <div class="form-check d-flex align-items-center gap-2 ps-0">
+                            <input class="form-check-input m-0 disease-checkbox"
+                                   type="checkbox"
+                                   name="HasCancer"
+                                   id="disease7"
+                                   value="true"
+                                   checked="@Model.HasCancer"
+                                   onchange="updateSelectedDiseases()" />
+
+                            <label class="form-check-label" for="disease7">السرطان</label>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+
+            <!-- بيانات التواصل في حالة الطوارئ (عرض فقط) -->
+            <div class="col-md-4">
+                <label class="text-muted small">اسم للتواصل معه في حالة الطوارئ:</label>
+                <p class="fw-semibold mb-0">@(string.IsNullOrWhiteSpace(Model.EmergencyContactName) ? "غير محدد" : Model.EmergencyContactName)</p>
+            </div>
+
+            <div class="col-md-4">
+                <label class="text-muted small">رقم هاتفه:</label>
+                <p class="fw-semibold mb-0">@(string.IsNullOrWhiteSpace(Model.EmergencyContactPhone) ? "غير محدد" : Model.EmergencyContactPhone)</p>
+            </div>
+
+            <div class="col-md-4">
+                <label class="text-muted small">نوع العلاقة:</label>
+                <p class="fw-semibold mb-0">@(string.IsNullOrWhiteSpace(Model.EmergencyContactRelation) ? "غير محدد" : Model.EmergencyContactRelation)</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="text-muted small">التأمين الصحي:</label>
+                <p class="fw-semibold mb-0">@Model.HealthInsurance</p>
+            </div>
+
+            <div class="col-md-6">
+                <label class="text-muted small">الرعاية الصحية المطلوبة:</label>
+                <p class="fw-semibold mb-0">@Model.MedicalCareNeeded</p>
+            </div>
+
+            <div class="col-md-12">
+                <label class="text-muted small">الحالات الصحية التفصيلية:</label>
+
+                <ul class="mb-0">
+                    <li>حساسية: @(Model.HasAllergy ? Model.AllergyDetails : "لا يوجد")</li>
+                    <li>إعاقة جسدية: @(Model.HasDisability ? Model.DisabilityDetails : "لا يوجد")</li>
+                    <li>دواء محدد: @(Model.NeedsMedicine ? Model.MedicineDetails : "لا يوجد")</li>
+                </ul>
+            </div>
+
+            <div class="col-md-12 mt-3">
+                <label class="text-muted small">الأمراض المزمنة المحددة:</label>
+
+                <p class="fw-semibold mb-0">
+                    @(diseases.Any() ? string.Join("، ", diseases) : "لا توجد أمراض مزمنة محددة")
+                </p>
+            </div>
+
+        </div>
+    }
+</div>
