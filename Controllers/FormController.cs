@@ -77,11 +77,47 @@ namespace JREST.Controllers
 
             }
 
+            // إذا قدمت طلب قبل، ما بتقدر تعمل طلب جديد
+            bool hasPreviousRequest = _context.HousingApplications
+                .Any(h => h.UserId == userId.Value && h.Status != "قيد التعبئة");
+
+            if (isNew && hasPreviousRequest)
+            {
+                TempData["ErrorMessage"] = "لديكِ طلب سابق، استخدمي متابعة طلب سابق.";
+                return RedirectToAction("student_home_page", "Student");
+            }
+
             ViewBag.IsNew = isNew;
             ViewBag.CurrentSemester = currentSemester;
             ViewBag.CurrentAcademicYear = currentAcademicYear;
+
+
+            // return View(currentTermApp);
+
+            // إذا متابعة وما في طلب لهالفصل، عبي الثوابت من آخر طلب
+            if (!isNew && currentTermApp == null)
+            {
+                var last = _context.HousingApplications
+                    .Where(h => h.UserId == userId.Value)
+                    .OrderByDescending(h => h.Id)
+                    .FirstOrDefault();
+
+                if (last != null)
+                {
+                    currentTermApp = new HousingApplication
+                    {
+                        UniversityId = last.UniversityId,
+                        FullName = last.FullName,
+                        Major = last.Major,
+                        TawjihiGpa = last.TawjihiGpa,
+                        Gpa = last.Gpa
+                    };
+                }
+            }
+
             return View(currentTermApp);
         }
+        
 
         [HttpPost]
         public IActionResult housing_form(HousingApplication model, bool isNew = true)
@@ -122,6 +158,34 @@ namespace JREST.Controllers
                 model.AcademicYear = currentAcademicYear;
                 model.Status = "قيد التعبئة";
                 model.SubmissionDate = DateTime.Now;
+
+                //إذا متابعة وما في طلب لهالفصل، عبي الثوابت من آخر طلب **************
+
+                var last = _context.HousingApplications
+                .Where(h => h.UserId == userId.Value)
+                .OrderByDescending(h => h.Id)
+                .FirstOrDefault();
+
+                if (last != null)
+                {
+                    model.Religion = last.Religion;
+                    model.Nationality = last.Nationality;
+                    model.BirthDate = last.BirthDate;
+                    model.StudentPhone = last.StudentPhone;
+                    model.ParentPhone = last.ParentPhone;
+                    model.Governorate = last.Governorate;
+                    model.HousingType = last.HousingType;
+                    model.City = last.City;
+                    model.BuildingNumber = last.BuildingNumber;
+                    model.Street = last.Street;
+                    model.Neighborhood = last.Neighborhood;
+                    model.EmergencyContactName = last.EmergencyContactName;
+                    model.EmergencyContactPhone = last.EmergencyContactPhone;
+                    model.EmergencyContactRelation = last.EmergencyContactRelation;
+                }
+
+
+
 
                 MarkStepCompleted(model, 1);
                 _context.HousingApplications.Add(model);

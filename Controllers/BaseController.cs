@@ -25,6 +25,11 @@ namespace JREST.Controllers
                    userRole.Trim().Equals(role, StringComparison.OrdinalIgnoreCase);
         }
 
+        //هاي مثل حارس على الباب بسأل سؤالين:
+
+        //مسجلة دخول؟ إذا لأ، روحي على الدخول.
+        // دورك مسموح؟ إذا لأ، كمان على الدخول.
+        //وإذا return null، معناها ما في مشكلة، تفضلي.
         protected IActionResult? RequireRole(string role)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
@@ -43,6 +48,8 @@ namespace JREST.Controllers
         }
 
 
+        //هي نفس RequireRole، بس الحارس معه قائمة أدوار مسموحة بدل دور واحد.
+
         protected IActionResult? RequireAnyRole(params string[] roles)
         {
             int? userId = HttpContext.Session.GetInt32("UserId");
@@ -51,7 +58,7 @@ namespace JREST.Controllers
                 return RedirectToAction("Login", "Home");
 
             if (!roles.Any(r => IsUserInRole(r)))
-                return RedirectToAction("Login", "Home");
+                return RedirectToAction("Login", "Home");// اذا مافي ولا  دور واحد من القائمة بطابق دورك بيرجعك ع اللوج ان
 
             return null;
         }
@@ -60,6 +67,8 @@ namespace JREST.Controllers
 
         protected string GetCurrentSemester()
         {
+           //******************************************************************
+           
             int month = DateTime.Now.Month;
             if (month >= 9 || month == 1) return "الأول";
             else if (month >= 2 && month <= 6) return "الثاني";
