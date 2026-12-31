@@ -103,6 +103,9 @@ namespace JREST.Controllers
                 .OrderByDescending(n => n.CreatedAt)
                 .ToListAsync();
 
+            foreach (var n in notifications) n.IsRead = true;
+            await _context.SaveChangesAsync();
+
             return View(notifications);
         }
 

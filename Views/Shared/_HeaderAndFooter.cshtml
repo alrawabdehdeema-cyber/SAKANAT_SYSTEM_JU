@@ -1,9 +1,18 @@
-﻿@{
+﻿@inject JREST.Data.ApplicationDbContext Db
+@{
     string userRole = (Context.Session.GetString("UserRole") ?? "")
                         .Trim()
                         .ToLowerInvariant();
 
     bool isLoggedIn = !string.IsNullOrEmpty(userRole);
+
+    // اسم الصفحة (action) المفتوحة حالياً
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    // true إذا المستخدم مش مسجل دخول وفاتح إحدى هالصفحتين
+    bool showBackOnly = !isLoggedIn &&
+        (currentAction == "contact_us" || currentAction == "privacy_policy");
+
 
     string controllerName = "Student";
     string homeAction = "student_home_page";
@@ -118,6 +127,8 @@
 
                 <!-- أزرار التنقل (متوسطة المكان تماماً وبيناتهم مسافات) -->
                 <div class="navbar-collapse show" id="navbarNav">
+                    @if (!showBackOnly)
+{
                     <ul class="navbar-nav gap-4 mb-2 mb-lg-0 nav-centered">
 
                         @if (isLoggedIn)
@@ -131,7 +142,17 @@
                             <li class="nav-item">
                                 <a class="nav-link"
                                    asp-controller="@controllerName"
-                                   asp-action="@notificationsAction">الإشعارات</a>
+                                   asp-action="@notificationsAction">
+                                    الإشعارات
+                                    @{
+                                        int? uid = Context.Session.GetInt32("UserId");
+                                        int unread = Db.Notifications.Count(n => n.UserId == uid && !n.IsRead);
+                                    }
+                                    @if (unread > 0)
+                                    {
+                                        <span class="badge rounded-pill bg-danger">@unread</span>
+                                    }
+                                </a>
                             </li>
                         }
 
@@ -172,10 +193,21 @@
                         }
 
                     </ul>
+                    }
                 </div>
 
                 <!-- مساحة فارغة بسيطة على اليسار لتوازن التصميم -->
-                <div style="width: 45px;"></div>
+                @if (showBackOnly)
+                {
+                    <a asp-controller="Home" asp-action="Index"
+                       class="text-custom-blue fs-4" title="الرجوع للصفحة الرئيسية">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                }
+                else
+                {
+                    <div style="width: 45px;"></div>
+                }
 
             </div>
         </nav>

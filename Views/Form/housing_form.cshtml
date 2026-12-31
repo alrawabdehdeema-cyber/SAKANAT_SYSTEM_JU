@@ -31,7 +31,7 @@
     <!-- نموذج إدخال البيانات -->
     <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
-            <form id="step1Form" asp-action="housing_form" asp-controller="Form" method="post">
+            <form id="step1Form" asp-action="housing_form" asp-controller="Form" method="post" >
                 <input type="hidden" name="isNew" value="@isNew.ToString()" />
 
                 <!-- الرقم الجامعي -->
@@ -155,12 +155,13 @@
 
                 // 4. فاليديشن معدل التوجيهي (من 0 إلى 100.00)
                 const tawjihiVal = parseFloat(tawjihiInput.value);
-                if (isNaN(tawjihiVal) || tawjihiVal < 0 || tawjihiVal > 100.00) {
-                    showAlert("خطأ: معدل الثانوية العامة يجب ألا يتجاوز 100.00.");
-                    tawjihiInput.focus();
-                    e.preventDefault();
-                    return;
-                }
+                const tawjihiVal = parseFloat(tawjihiInput.value);
+               if (isNaN(tawjihiVal) || tawjihiVal < 65 || tawjihiVal > 100) {
+               showAlert("خطأ: معدل الثانوية العامة يجب أن يكون بين 65 و 100.");
+               tawjihiInput.focus();
+               e.preventDefault();
+               return;
+            }
 
                 hideValidationAlert();
             });
