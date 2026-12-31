@@ -67,7 +67,6 @@ namespace JREST.Controllers
 
         protected string GetCurrentSemester()
         {
-           //******************************************************************
            
             int month = DateTime.Now.Month;
             if (month >= 9 || month == 1) return "الأول";
@@ -82,6 +81,7 @@ namespace JREST.Controllers
             return month >= 9 ? $"{year}/{year + 1}" : $"{year - 1}/{year}";
         }
 
+        
         protected HousingApplication? GetActiveApplication(int userId)
         {
             return _context.HousingApplications
@@ -94,7 +94,10 @@ namespace JREST.Controllers
         protected static string StepAction(int step) =>
         step == 1 ? "housing_form" : $"housing_form_step{step}";
 
-        // بترجع Redirect إذا الخطوة مش مسموحة، وإلا null
+
+        //وظيفتها سؤال واحد: "مسموح تفتحي هاي الخطوة، ولا لسا بكير؟"
+
+       // القاعدة: بتقدري تفتحي أي خطوة خلصتيها، واللي بعدها مباشرة بس.
         protected IActionResult? EnforceStep(HousingApplication app, int step, bool isNew)
         {
             ViewBag.CompletedStep = app.CompletedStep;

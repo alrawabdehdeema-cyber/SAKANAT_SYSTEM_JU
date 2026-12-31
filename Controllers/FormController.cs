@@ -128,6 +128,12 @@ namespace JREST.Controllers
                 return RedirectToAction("Login", "Home");
             }
 
+            if (!System.Text.RegularExpressions.Regex.IsMatch(model.UniversityId ?? "", "^[0-9]{7}$"))
+            {
+                TempData["ErrorMessage"] = "الرقم الجامعي يجب أن يكون 7 أرقام.";
+                return RedirectToAction("housing_form", new { isNew });
+            }
+
             var activeApp = _context.HousingApplications
                 .FirstOrDefault(h => h.UserId == userId.Value &&
                                     (h.Status == "قيد التعبئة" || h.Status == "بانتظار قرار"));
@@ -238,6 +244,16 @@ namespace JREST.Controllers
 
             if (stepCheck != null)
                 return stepCheck;
+
+            DateTime today = DateTime.Today;
+
+            if (birthDate == null ||
+                birthDate > today.AddYears(-17) ||
+                birthDate < today.AddYears(-40))
+            {
+                TempData["ErrorMessage"] = "تاريخ الميلاد غير صحيح، العمر لازم يكون بين 17 و40.";
+                return RedirectToAction("housing_form_step2", new { isNew });
+            }
 
             application.StudentPhone = studentPhone;
             application.ParentPhone = parentPhone;

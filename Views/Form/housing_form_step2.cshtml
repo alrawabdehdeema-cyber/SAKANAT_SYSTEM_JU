@@ -23,6 +23,14 @@
         <button type="button" class="btn-close ms-auto me-0" onclick="hideValidationAlert()"></button>
     </div>
 
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center">@TempData["ErrorMessage"]</div>
+    }
+
+
+
     <!-- عنوان الصفحة -->
     <h3 class="text-custom-blue fw-bold mb-4 text-end">
         @(isNew ? "طلب إلحاق الطالب بالسكن (طلب جديد)" : "طلب إلحاق الطالب بالسكن (تجديد / متابعة طلب)")

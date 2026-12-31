@@ -136,7 +136,7 @@
 
                 // 2. فاليديشن الرقم الجامعي (أرقام فقط)
                 const universityIdVal = universityIdInput.value.trim();
-                const numbersOnlyRegex = /^[0-9]+$/;
+                const numbersOnlyRegex = /^[0-9]{7}$/;
                 if (!numbersOnlyRegex.test(universityIdVal)) {
                     showAlert("خطأ: الرقم الجامعي يجب أن يحتوي على أرقام فقط بدون أحرف أو رموز.");
                     universityIdInput.focus();
